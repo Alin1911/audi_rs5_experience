@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#050506" />
+  <polygon points="18,12 31,12 21,52 8,52" fill="#BB0A30" />
+  <path d="M35 16H55V23H42.5V29.5H52.5V36.5H42.5V41.5H55V48.5H35V16Z" fill="#F2F1EE" opacity="0" />
+  <text x="29" y="47" fill="#F2F1EE" font-family="Arial Narrow, Impact, sans-serif" font-weight="800" font-size="31" letter-spacing="-1">RS5</text>
+</svg>

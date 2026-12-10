@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #050506;
+  --color-obsidian-elevated: #0D0F11;
+  --color-daytona: #2C3035;
+  --color-daytona-metallic: #5B6066;
+  --color-daytona-muted: #9399A1;
+  --color-ivory: #F2F1EE;
+  --color-rs-red: #BB0A30;
+  --color-rs-crimson: #E01138;
+
+  --font-display: "Barlow Condensed", "DIN Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Lenis smooth scroll base contract */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-rs-crimson);
+    outline-offset: 3px;
+  }
+}
+
+/* Architectural utilities */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.rs-rhombus {
+  clip-path: polygon(24% 0%, 100% 0%, 76% 100%, 0% 100%);
+}
+
+.tabular-nums-tight {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Subtle film grain overlay for obsidian surfaces */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
