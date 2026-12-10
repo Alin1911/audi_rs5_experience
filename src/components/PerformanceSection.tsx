@@ -27,7 +27,7 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
         ease: 'power4.out',
         scrollTrigger: {
           trigger: section.querySelector('[data-perf-header]'),
-          start: 'top 84%',
+          start: 'top 80%',
           once: true,
         },
       })
@@ -43,34 +43,60 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: rule,
-              start: 'top 88%',
+              start: 'top 85%',
               once: true,
             },
           },
         )
       })
 
-      // Animated GSAP counters for verified official figures (450 PS, 600 Nm, 3.9 s)
-      const counterEls = section.querySelectorAll<HTMLElement>('[data-counter]')
-      counterEls.forEach((el) => {
-        const targetValue = Number(el.dataset.target ?? '0')
-        const decimals = Number(el.dataset.decimals ?? '0')
+      // Bidirectional scroll-linked GSAP performance counters + crimson telemetry surge bars
+      const metricBlocks = section.querySelectorAll<HTMLElement>('[data-metric-block]')
+      metricBlocks.forEach((block) => {
+        const counterEl = block.querySelector<HTMLElement>('[data-counter]')
+        const barEl = block.querySelector<HTMLElement>('[data-metric-bar]')
+        if (!counterEl) return
+
+        const targetValue = Number(counterEl.dataset.target ?? '0')
+        const decimals = Number(counterEl.dataset.decimals ?? '0')
         const proxy = { val: 0 }
 
-        gsap.to(proxy, {
-          val: targetValue,
-          duration: 1.15,
-          ease: 'power3.out',
+        const formatValue = (val: number) =>
+          decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString()
+
+        // Start cleanly at 0 before scrolling into the metric trigger window
+        counterEl.textContent = formatValue(0)
+
+        const metricTl = gsap.timeline({
           scrollTrigger: {
-            trigger: el,
-            start: 'top 95%',
-            once: true,
-          },
-          onUpdate: () => {
-            el.textContent =
-              decimals > 0 ? proxy.val.toFixed(decimals) : Math.round(proxy.val).toString()
+            trigger: block,
+            start: 'top 90%',
+            end: 'top 38%',
+            scrub: 0.65,
           },
         })
+
+        metricTl.to(
+          proxy,
+          {
+            val: targetValue,
+            ease: 'power2.out',
+            duration: 1,
+            onUpdate: () => {
+              counterEl.textContent = formatValue(proxy.val)
+            },
+          },
+          0,
+        )
+
+        if (barEl) {
+          metricTl.fromTo(
+            barEl,
+            { scaleX: 0 },
+            { scaleX: 1, ease: 'power2.out', duration: 1 },
+            0,
+          )
+        }
       })
 
       // Staggered powertrain ledger rows
@@ -82,7 +108,7 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
         ease: 'power3.out',
         scrollTrigger: {
           trigger: section.querySelector('[data-spec-list]'),
-          start: 'top 84%',
+          start: 'top 82%',
           once: true,
         },
       })
@@ -132,7 +158,7 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: wheelCopyRef.current,
-            start: 'top 84%',
+            start: 'top 82%',
             once: true,
           },
         })
@@ -188,11 +214,12 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
           />
         </div>
 
-        {/* Monumental Typographic Figures */}
+        {/* Monumental Typographic Figures — scroll-driven counters with RS telemetry bars */}
         <div className="relative grid grid-cols-1 divide-y divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
           {PERFORMANCE_METRICS.map((metric) => (
             <div
               key={metric.id}
+              data-metric-block
               className="flex flex-col justify-between py-12 md:px-8 md:py-16 first:md:pl-0 last:md:pr-0"
             >
               <p className="text-xs font-medium tracking-[0.24em] text-[#9399A1] uppercase">
@@ -213,7 +240,16 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
                 </span>
               </div>
 
-              <p className="text-sm text-[#9399A1]">{metric.sublabel}</p>
+              <div>
+                <div aria-hidden="true" className="mb-3 h-[2px] w-full bg-white/10">
+                  <div
+                    data-metric-bar
+                    className="h-full origin-left bg-[#BB0A30]"
+                    style={{ transform: reducedMotion ? 'scaleX(1)' : 'scaleX(0)' }}
+                  />
+                </div>
+                <p className="text-sm text-[#9399A1]">{metric.sublabel}</p>
+              </div>
             </div>
           ))}
 
