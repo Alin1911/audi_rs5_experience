@@ -11,6 +11,7 @@ export function HeroSection({ reducedMotion }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const darknessVeilRef = useRef<HTMLDivElement | null>(null)
+  const vignetteRef = useRef<HTMLDivElement | null>(null)
   const litFallbackRef = useRef<HTMLImageElement | null>(null)
   const titleGroupRef = useRef<HTMLDivElement | null>(null)
   const subtitleRef = useRef<HTMLParagraphElement | null>(null)
@@ -30,12 +31,11 @@ export function HeroSection({ reducedMotion }: HeroSectionProps) {
       if (!section) return
 
       if (reducedMotion) {
-        gsap.set(darknessVeilRef.current, { opacity: 0.15 })
+        gsap.set(darknessVeilRef.current, { opacity: 0.1 })
         gsap.set(litFallbackRef.current, { opacity: 1 })
         return
       }
 
-      // Subtle continuous scroll-cue breathing line
       if (lightBarRef.current) {
         gsap.to(lightBarRef.current, {
           scaleY: 1,
@@ -61,80 +61,90 @@ export function HeroSection({ reducedMotion }: HeroSectionProps) {
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: isDesktop ? '+=230%' : '+=150%',
+              end: isDesktop ? '+=250%' : '+=160%',
               pin: true,
-              scrub: 0.65,
+              scrub: 0.85,
               anticipatePin: 1,
               onUpdate: (self) => {
-                // Complete the hero-reveal video scrub by 82% of hero scroll, then hold on lit skylight
-                setProgress(Math.min(1, self.progress / 0.82))
+                // Complete hero-reveal video scrub by 72%, then hold skylight for match-cut into RS 5 mask
+                setProgress(Math.min(1, self.progress / 0.72))
               },
             },
           })
 
-          // Lift the opening obsidian darkness rapidly to unveil the illuminated RS 5
+          // Lift opening obsidian darkness smoothly to unveil headlights & vehicle
           tl.to(
             darknessVeilRef.current,
             {
               opacity: 0,
               ease: 'power2.out',
-              duration: 0.62,
+              duration: 0.52,
             },
             0,
           )
 
-          // Crossfade illuminated concrete skylight hero image over the final beat for a dramatic match cut into Section 03
+          // Crossfade illuminated concrete skylight hero image for exact pixel match-cut into Section 03
           tl.to(
             litFallbackRef.current,
             {
               opacity: 1,
               ease: 'power2.inOut',
-              duration: 0.34,
+              duration: 0.3,
             },
-            0.64,
+            0.54,
           )
 
-          // Subtle cinematic zoom into the architectural hall
+          // Smooth scale glide ending at 1.03 (exact starting scale of LogoMaskTransition!)
           tl.fromTo(
             stageRef.current,
-            { scale: 1.06 },
-            { scale: 1, ease: 'none', duration: 1 },
+            { scale: 1.1 },
+            { scale: 1.03, ease: 'none', duration: 1 },
             0,
           )
 
-          // Fade scroll indicator out early once user begins scrolling
+          // Fade scroll indicator early once user starts scrolling
           tl.to(
             scrollCueRef.current,
             {
               opacity: 0,
-              y: 12,
-              duration: 0.18,
+              y: 14,
+              duration: 0.14,
               ease: 'power2.out',
             },
-            0.04,
+            0.03,
           )
 
-          // Elevate and resolve typography gently toward the end of hero pin
+          // Gentle mid-scroll elevation of typography
           tl.to(
             titleGroupRef.current,
             {
-              y: isDesktop ? -34 : -20,
-              opacity: 0.92,
-              duration: 0.7,
+              y: isDesktop ? -24 : -14,
+              duration: 0.45,
               ease: 'power1.out',
             },
-            0.25,
+            0.18,
+          )
+
+          // Cinema match-cut exit: dissolve Hero typography & left shadow veil before entering RS 5 mask
+          tl.to(
+            titleGroupRef.current,
+            {
+              y: isDesktop ? -72 : -44,
+              opacity: 0,
+              duration: 0.22,
+              ease: 'power2.in',
+            },
+            0.76,
           )
 
           tl.to(
-            subtitleRef.current,
+            vignetteRef.current,
             {
-              opacity: 1,
-              y: 0,
-              duration: 0.35,
-              ease: 'power2.out',
+              opacity: 0.15,
+              duration: 0.24,
+              ease: 'power1.inOut',
             },
-            0.18,
+            0.74,
           )
         },
       )
@@ -155,16 +165,14 @@ export function HeroSection({ reducedMotion }: HeroSectionProps) {
     >
       {/* Fullscreen visual stage */}
       <div ref={stageRef} className="absolute inset-0 will-change-transform">
-        {/* Base dark still frame (instantaneous paint, zero black flash) */}
         <img
           src={ASSETS.images.heroDark}
           alt="2024 Audi RS 5 Sportback emerging from darkness"
-          className="absolute inset-0 h-full w-full object-cover object-[66%_center] md:object-[60%_center]"
+          className="absolute inset-0 h-full w-full object-cover object-[64%_center] md:object-[58%_54%]"
           fetchPriority="high"
           decoding="async"
         />
 
-        {/* Scroll-linked reveal video */}
         {showVideo && (
           <video
             ref={videoRef}
@@ -175,39 +183,35 @@ export function HeroSection({ reducedMotion }: HeroSectionProps) {
             preload="auto"
             disableRemotePlayback
             aria-hidden="true"
-            className={`absolute inset-0 h-full w-full object-cover object-[66%_center] transition-opacity duration-500 md:object-[60%_center] ${
+            className={`absolute inset-0 h-full w-full object-cover object-[64%_center] transition-opacity duration-500 md:object-[58%_54%] ${
               isReady ? 'opacity-100' : 'opacity-0'
             }`}
           />
         )}
 
-        {/* Illuminated studio skylight finale layer (match-cut aligned with hero-dark and Section 03) */}
+        {/* Illuminated skylight layer aligned identically to LogoMaskTransition */}
         <img
           ref={litFallbackRef}
           src={ASSETS.images.hero}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-[66%_center] opacity-0 md:object-[60%_center]"
+          className="absolute inset-0 h-full w-full object-cover object-[64%_center] opacity-0 md:object-[58%_54%]"
           decoding="async"
         />
 
-        {/* Opening obsidian veil that lifts as user scrolls */}
+        {/* Opening obsidian veil */}
         <div
           ref={darknessVeilRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[#050506]"
-          style={{ opacity: reducedMotion ? 0.15 : 0.72 }}
+          style={{ opacity: reducedMotion ? 0.1 : 0.72 }}
         />
 
-        {/* Directional architectural vignette to keep left typography razor-legible */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/85 via-[#050506]/20 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506]/80 via-transparent to-[#050506]/35"
-        />
+        {/* Directional vignettes that soften during final handoff */}
+        <div ref={vignetteRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#050506]/85 via-[#050506]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050506]/80 via-transparent to-[#050506]/35" />
+        </div>
       </div>
 
       {/* Editorial Hero Typography */}

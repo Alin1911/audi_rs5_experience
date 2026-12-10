@@ -28,6 +28,8 @@ const COCKPIT_DETAILS = [
 export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const cinemaStageRef = useRef<HTMLDivElement | null>(null)
+  const entranceVeilRef = useRef<HTMLDivElement | null>(null)
+  const exitVeilRef = useRef<HTMLDivElement | null>(null)
   const headlineBlockRef = useRef<HTMLDivElement | null>(null)
   const stillLayerRef = useRef<HTMLDivElement | null>(null)
   const stillImageRef = useRef<HTMLImageElement | null>(null)
@@ -42,7 +44,12 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
   useGSAP(
     () => {
       const section = sectionRef.current
-      if (!section || reducedMotion) return
+      if (!section) return
+
+      if (reducedMotion) {
+        gsap.set([entranceVeilRef.current, exitVeilRef.current], { opacity: 0 })
+        return
+      }
 
       const mm = gsap.matchMedia()
 
@@ -54,14 +61,16 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
         (context) => {
           const isDesktop = context.conditions?.isDesktop ?? true
 
-          // Pinned immersive cockpit cinema sequence driven by interior video + subtle zoom
+          gsap.set(entranceVeilRef.current, { opacity: 0.88 })
+          gsap.set(exitVeilRef.current, { opacity: 0 })
+
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: cinemaStageRef.current,
               start: 'top top',
-              end: isDesktop ? '+=200%' : '+=140%',
+              end: isDesktop ? '+=215%' : '+=150%',
               pin: true,
-              scrub: 0.65,
+              scrub: 0.85,
               anticipatePin: 1,
               onUpdate: (self) => {
                 setProgress(self.progress)
@@ -69,36 +78,70 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
             },
           })
 
+          // Smooth obsidian entrance lift from Performance wheel showcase
+          tl.to(
+            entranceVeilRef.current,
+            { opacity: 0, duration: 0.16, ease: 'power2.out' },
+            0,
+          )
+
           tl.fromTo(
             cinemaStageRef.current?.querySelector('[data-interior-media]') ?? null,
-            { scale: 1.09 },
+            { scale: 1.1 },
             { scale: 1.0, ease: 'none', duration: 1 },
             0,
           )
 
           tl.fromTo(
             headlineBlockRef.current,
-            { y: 42, opacity: 0.25 },
-            { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' },
-            0.05,
+            { y: 48, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
+            0.08,
+          )
+
+          // Graceful dissolve back into obsidian before Craftsmanship plate
+          tl.to(
+            headlineBlockRef.current,
+            { y: -32, opacity: 0.15, duration: 0.16, ease: 'power2.in' },
+            0.84,
+          )
+          tl.to(
+            exitVeilRef.current,
+            { opacity: 0.94, duration: 0.18, ease: 'power2.inOut' },
+            0.82,
           )
         },
       )
 
-      // Layered parallax & staggered craftsmanship reveal below the cinema stage
-      if (stillImageRef.current && stillLayerRef.current) {
+      // Curtain clip-path wipe & parallax de-zoom on Craftsmanship detail plate
+      if (stillLayerRef.current && stillImageRef.current) {
+        gsap.fromTo(
+          stillLayerRef.current,
+          { clipPath: 'inset(14% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.05,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: stillLayerRef.current,
+              start: 'top 86%',
+              once: true,
+            },
+          },
+        )
+
         gsap.fromTo(
           stillImageRef.current,
-          { scale: 1.12, yPercent: -6 },
+          { scale: 1.14, yPercent: -6 },
           {
-            scale: 1.02,
+            scale: 1.01,
             yPercent: 6,
             ease: 'none',
             scrollTrigger: {
               trigger: stillLayerRef.current,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 0.6,
+              scrub: 0.75,
             },
           },
         )
@@ -106,7 +149,7 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
 
       gsap.from(section.querySelectorAll('[data-cockpit-item]'), {
         opacity: 0,
-        y: 32,
+        y: 34,
         duration: 0.85,
         stagger: 0.14,
         ease: 'power3.out',
@@ -164,13 +207,25 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
           {/* Subtle crimson ambient glow echoing interior door lighting */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_55%,rgba(187,10,48,0.16),transparent_58%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_55%,rgba(187,10,48,0.18),transparent_58%)]"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/25 to-[#050506]/55"
           />
         </div>
+
+        {/* Seamless entrance and exit obsidian cinema veils */}
+        <div
+          ref={entranceVeilRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 bg-[#050506]"
+        />
+        <div
+          ref={exitVeilRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 bg-[#050506] opacity-0"
+        />
 
         <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-6 pb-16 md:px-12 md:pb-24">
           <div ref={headlineBlockRef} className="max-w-3xl will-change-transform">
@@ -199,7 +254,7 @@ export function InteriorSection({ reducedMotion }: InteriorSectionProps) {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           <div
             ref={stillLayerRef}
-            className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-[#0D0F11] lg:col-span-7"
+            className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-[#0D0F11] will-change-[clip-path] lg:col-span-7"
           >
             <img
               ref={stillImageRef}

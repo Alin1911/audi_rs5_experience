@@ -21,31 +21,43 @@ export function FinaleSection({ reducedMotion, onRestart }: FinaleSectionProps) 
       if (litLayerRef.current) {
         gsap.fromTo(
           litLayerRef.current,
-          { opacity: 0.25, scale: 1.07 },
+          { opacity: 0.12, scale: 1.09 },
           {
-            opacity: 0.95,
+            opacity: 0.96,
             scale: 1.0,
             ease: 'none',
             scrollTrigger: {
               trigger: section,
-              start: 'top 90%',
-              end: 'top 25%',
-              scrub: 0.6,
+              start: 'top 92%',
+              end: 'top 18%',
+              scrub: 0.75,
             },
           },
         )
       }
 
+      gsap.from(section.querySelectorAll('[data-finale-line]'), {
+        yPercent: 110,
+        duration: 1.0,
+        stagger: 0.12,
+        ease: 'power4.out',
+        scrollTrigger: {
+          trigger: contentRef.current,
+          start: 'top 82%',
+          once: true,
+        },
+      })
+
       if (contentRef.current) {
-        gsap.from(contentRef.current.children, {
+        gsap.from(contentRef.current.querySelectorAll('[data-finale-fade]'), {
           opacity: 0,
-          y: 36,
-          duration: 0.9,
-          stagger: 0.14,
+          y: 26,
+          duration: 0.85,
+          stagger: 0.12,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: contentRef.current,
-            start: 'top 82%',
+            start: 'top 80%',
             once: true,
           },
         })
@@ -59,7 +71,7 @@ export function FinaleSection({ reducedMotion, onRestart }: FinaleSectionProps) 
       id="finale"
       ref={sectionRef}
       aria-label="Finale and Experience Restart"
-      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden border-t border-white/10 bg-[#050506]"
+      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden bg-[#050506]"
     >
       {/* Background RS 5 dark-to-illuminated finale composition */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -76,24 +88,29 @@ export function FinaleSection({ reducedMotion, onRestart }: FinaleSectionProps) 
           src={ASSETS.images.hero}
           alt="2024 Audi RS 5 Sportback finale composition"
           className="absolute inset-0 h-full w-full object-cover object-[62%_center] will-change-transform"
-          style={{ opacity: reducedMotion ? 0.8 : 0.12 }}
+          style={{ opacity: reducedMotion ? 0.85 : 0.12 }}
           loading="lazy"
           decoding="async"
         />
+        {/* Feathered top obsidian dissolve bridging Gallery seamlessly into Finale */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/65 to-[#050506]/75"
+          className="pointer-events-none absolute top-0 right-0 left-0 h-44 bg-gradient-to-b from-[#050506] via-[#050506]/75 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#050506]/90 via-[#050506]/40 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/55 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/90 via-[#050506]/40 to-transparent"
         />
       </div>
 
       {/* Main Closing Statement */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-center px-6 pt-32 pb-16 md:px-12">
         <div ref={contentRef} className="max-w-4xl">
-          <div className="mb-6 flex items-center gap-3">
+          <div data-finale-fade className="mb-6 flex items-center gap-3">
             <span aria-hidden="true" className="rs-rhombus inline-block h-3.5 w-2 bg-[#BB0A30]" />
             <span className="text-[11px] font-medium tracking-[0.3em] text-[#9399A1] uppercase">
               2024 Audi RS 5 Sportback · B9.5
@@ -101,17 +118,32 @@ export function FinaleSection({ reducedMotion, onRestart }: FinaleSectionProps) 
           </div>
 
           <h2 className="font-display text-[clamp(3.4rem,10vw,9.5rem)] font-extrabold leading-[0.86] tracking-[-0.015em] text-[#F2F1EE] uppercase">
-            PERFORMANCE.
-            <br />
-            WITHOUT COMPROMISE.
+            <span className="block overflow-hidden">
+              <span data-finale-line className="block will-change-transform">
+                PERFORMANCE.
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span data-finale-line className="block will-change-transform">
+                WITHOUT
+              </span>
+            </span>
+            <span className="block overflow-hidden">
+              <span data-finale-line className="block will-change-transform">
+                COMPROMISE.
+              </span>
+            </span>
           </h2>
 
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-[#F2F1EE]/75 md:text-base">
+          <p
+            data-finale-fade
+            className="mt-6 max-w-xl text-sm leading-relaxed text-[#F2F1EE]/75 md:text-base"
+          >
             450 PS. 600 Nm. 2.9-litre twin-turbo V6. Five-door grand touring versatility sharpened
             by Audi Sport engineering.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-6">
+          <div data-finale-fade className="mt-10 flex flex-wrap items-center gap-6">
             <button
               type="button"
               onClick={onRestart}

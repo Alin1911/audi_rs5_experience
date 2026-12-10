@@ -10,6 +10,9 @@ interface ExteriorSectionProps {
 export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const entranceVeilRef = useRef<HTMLDivElement | null>(null)
+  const exitVeilRef = useRef<HTMLDivElement | null>(null)
+  const topRuleRef = useRef<HTMLDivElement | null>(null)
   const phaseOneRef = useRef<HTMLDivElement | null>(null)
   const phaseTwoRef = useRef<HTMLDivElement | null>(null)
   const specStripRef = useRef<HTMLDivElement | null>(null)
@@ -32,6 +35,8 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
           opacity: 1,
           y: 0,
         })
+        gsap.set(entranceVeilRef.current, { opacity: 0 })
+        gsap.set(topRuleRef.current, { scaleX: 1 })
         return
       }
 
@@ -45,17 +50,20 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
         (context) => {
           const isDesktop = context.conditions?.isDesktop ?? true
 
-          gsap.set(phaseOneRef.current, { opacity: 0, y: 40 })
-          gsap.set(phaseTwoRef.current, { opacity: 0, y: 48 })
+          gsap.set(entranceVeilRef.current, { opacity: 0.9 })
+          gsap.set(exitVeilRef.current, { opacity: 0 })
+          gsap.set(topRuleRef.current, { scaleX: 0 })
+          gsap.set(phaseOneRef.current, { opacity: 0, y: 44 })
+          gsap.set(phaseTwoRef.current, { opacity: 0, y: 52 })
           gsap.set(specStripRef.current, { opacity: 0, y: 24 })
 
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: isDesktop ? '+=280%' : '+=185%',
+              end: isDesktop ? '+=300%' : '+=195%',
               pin: true,
-              scrub: 0.65,
+              scrub: 0.85,
               anticipatePin: 1,
               onUpdate: (self) => {
                 setProgress(self.progress)
@@ -66,10 +74,24 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
             },
           })
 
-          // Gentle architectural camera drift on static fallback & video container
+          // Lift matching obsidian curtain from LogoMaskTransition seamlessly
+          tl.to(
+            entranceVeilRef.current,
+            { opacity: 0, duration: 0.14, ease: 'power2.out' },
+            0,
+          )
+
+          // Architectural hairline draws smoothly left to right
+          tl.to(
+            topRuleRef.current,
+            { scaleX: 1, duration: 0.16, ease: 'power3.out' },
+            0.03,
+          )
+
+          // Gentle architectural camera drift
           tl.fromTo(
             stageRef.current,
-            { scale: 1.07 },
+            { scale: 1.08 },
             { scale: 1.0, ease: 'none', duration: 1 },
             0,
           )
@@ -77,27 +99,37 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
           // Beat 1: SCULPTED BY PERFORMANCE.
           tl.to(
             phaseOneRef.current,
-            { opacity: 1, y: 0, duration: 0.16, ease: 'power3.out' },
-            0.06,
+            { opacity: 1, y: 0, duration: 0.14, ease: 'power3.out' },
+            0.08,
           )
           tl.to(
             phaseOneRef.current,
-            { opacity: 0, y: -32, duration: 0.14, ease: 'power2.in' },
-            0.38,
+            { opacity: 0, y: -38, duration: 0.12, ease: 'power2.in' },
+            0.36,
           )
 
           // Beat 2: DESIGNED TO DOMINATE.
           tl.to(
             phaseTwoRef.current,
-            { opacity: 1, y: 0, duration: 0.16, ease: 'power3.out' },
-            0.5,
+            { opacity: 1, y: 0, duration: 0.15, ease: 'power3.out' },
+            0.48,
           )
-
-          // Exterior architectural highlights strip
           tl.to(
             specStripRef.current,
-            { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' },
-            0.62,
+            { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' },
+            0.58,
+          )
+
+          // Graceful cinema dissolve into pure obsidian before Performance chapter
+          tl.to(
+            [phaseTwoRef.current, specStripRef.current],
+            { opacity: 0.12, y: -26, duration: 0.14, ease: 'power2.in' },
+            0.85,
+          )
+          tl.to(
+            exitVeilRef.current,
+            { opacity: 0.96, duration: 0.16, ease: 'power2.inOut' },
+            0.84,
           )
         },
       )
@@ -141,7 +173,6 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
           />
         )}
 
-        {/* Scrim for editorial contrast without washing out Daytona Grey metal */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506]/90 via-[#050506]/25 to-[#050506]/65"
@@ -152,23 +183,41 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
         />
       </div>
 
+      {/* Seamless entry & exit obsidian cinema dissolves */}
+      <div
+        ref={entranceVeilRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 bg-[#050506]"
+      />
+      <div
+        ref={exitVeilRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 bg-[#050506] opacity-0"
+      />
+
       {/* Content overlay */}
       <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-between px-6 pt-24 pb-10 md:px-12 md:pt-28 md:pb-14">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="rs-rhombus inline-block h-3 w-1.5 bg-[#BB0A30]" />
-            <span className="text-[11px] font-medium tracking-[0.28em] text-[#9399A1] uppercase">
-              Exterior Architecture
+        <div className="relative pb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="rs-rhombus inline-block h-3 w-1.5 bg-[#BB0A30]" />
+              <span className="text-[11px] font-medium tracking-[0.28em] text-[#9399A1] uppercase">
+                Exterior Architecture
+              </span>
+            </div>
+            <span className="hidden text-[11px] tracking-[0.22em] text-[#9399A1] uppercase sm:inline">
+              Widened RS Track · Black Optics
             </span>
           </div>
-          <span className="hidden text-[11px] tracking-[0.22em] text-[#9399A1] uppercase sm:inline">
-            Widened RS Track · Black Optics
-          </span>
+          <div
+            ref={topRuleRef}
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[1px] origin-left bg-white/15"
+          />
         </div>
 
         {/* Center editorial headlines */}
         <div className="relative flex flex-1 items-center">
-          {/* Headline Phase 1 */}
           <div
             ref={phaseOneRef}
             className={`${
@@ -187,7 +236,6 @@ export function ExteriorSection({ reducedMotion }: ExteriorSectionProps) {
             </p>
           </div>
 
-          {/* Headline Phase 2 */}
           <div
             ref={phaseTwoRef}
             className={`${

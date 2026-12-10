@@ -10,12 +10,45 @@ interface PerformanceSectionProps {
 export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const wheelImageRef = useRef<HTMLImageElement | null>(null)
+  const wheelShutterRef = useRef<HTMLDivElement | null>(null)
   const wheelFrameRef = useRef<HTMLDivElement | null>(null)
+  const wheelCopyRef = useRef<HTMLDivElement | null>(null)
 
   useGSAP(
     () => {
       const section = sectionRef.current
       if (!section || reducedMotion) return
+
+      // Masked architectural headline line reveal
+      gsap.from(section.querySelectorAll('[data-reveal-line]'), {
+        yPercent: 110,
+        duration: 0.95,
+        stagger: 0.1,
+        ease: 'power4.out',
+        scrollTrigger: {
+          trigger: section.querySelector('[data-perf-header]'),
+          start: 'top 84%',
+          once: true,
+        },
+      })
+
+      // Laser-drawn horizontal hairline dividers
+      section.querySelectorAll<HTMLElement>('[data-draw-rule]').forEach((rule) => {
+        gsap.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 1.05,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: rule,
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        )
+      })
 
       // Animated GSAP counters for verified official figures (450 PS, 600 Nm, 3.9 s)
       const counterEls = section.querySelectorAll<HTMLElement>('[data-counter]')
@@ -40,7 +73,7 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
         })
       })
 
-      // Subtle architectural line draws
+      // Staggered powertrain ledger rows
       gsap.from(section.querySelectorAll('[data-spec-row]'), {
         opacity: 0,
         y: 26,
@@ -49,16 +82,33 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
         ease: 'power3.out',
         scrollTrigger: {
           trigger: section.querySelector('[data-spec-list]'),
-          start: 'top 82%',
+          start: 'top 84%',
           once: true,
         },
       })
 
-      // Parallax & subtle scale on the macro wheel / RS braking photograph
+      // Dramatic shutter aperture reveal on the wheel & RS braking showcase
+      if (wheelShutterRef.current && wheelFrameRef.current) {
+        gsap.fromTo(
+          wheelShutterRef.current,
+          { clipPath: 'inset(10% 4% 10% 4%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: wheelFrameRef.current,
+              start: 'top 88%',
+              end: 'top 18%',
+              scrub: 0.8,
+            },
+          },
+        )
+      }
+
       if (wheelImageRef.current && wheelFrameRef.current) {
         gsap.fromTo(
           wheelImageRef.current,
-          { scale: 1.14, yPercent: -5 },
+          { scale: 1.15, yPercent: -5 },
           {
             scale: 1.0,
             yPercent: 5,
@@ -67,10 +117,25 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
               trigger: wheelFrameRef.current,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 0.6,
+              scrub: 0.75,
             },
           },
         )
+      }
+
+      if (wheelCopyRef.current) {
+        gsap.from(wheelCopyRef.current.children, {
+          opacity: 0,
+          y: 34,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: wheelCopyRef.current,
+            start: 'top 84%',
+            once: true,
+          },
+        })
       }
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
@@ -85,7 +150,10 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
     >
       {/* Beat 1: Monumental Powertrain Telemetry */}
       <div className="mx-auto max-w-[1600px] px-6 py-24 md:px-12 md:py-36">
-        <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-14 lg:grid-cols-12 lg:items-end">
+        <div
+          data-perf-header
+          className="relative grid grid-cols-1 gap-10 pb-14 lg:grid-cols-12 lg:items-end"
+        >
           <div className="lg:col-span-7">
             <div className="mb-5 flex items-center gap-3">
               <span aria-hidden="true" className="rs-rhombus inline-block h-3 w-1.5 bg-[#BB0A30]" />
@@ -94,9 +162,16 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
               </span>
             </div>
             <h2 className="font-display text-[clamp(3.2rem,8vw,7.6rem)] font-extrabold leading-[0.88] tracking-[-0.015em] text-[#F2F1EE] uppercase">
-              RELENTLESS
-              <br />
-              MECHANICAL FORCE.
+              <span className="block overflow-hidden">
+                <span data-reveal-line className="block will-change-transform">
+                  RELENTLESS
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span data-reveal-line className="block will-change-transform">
+                  MECHANICAL FORCE.
+                </span>
+              </span>
             </h2>
           </div>
 
@@ -105,10 +180,16 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
             throttle response. Power routes through an eight-speed Tiptronic transmission to
             permanent quattro all-wheel drive.
           </p>
+
+          <div
+            data-draw-rule
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[1px] origin-left bg-white/15"
+          />
         </div>
 
-        {/* Monumental Typographic Figures — architectural hairline grid, no cards */}
-        <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+        {/* Monumental Typographic Figures */}
+        <div className="relative grid grid-cols-1 divide-y divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
           {PERFORMANCE_METRICS.map((metric) => (
             <div
               key={metric.id}
@@ -135,6 +216,12 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
               <p className="text-sm text-[#9399A1]">{metric.sublabel}</p>
             </div>
           ))}
+
+          <div
+            data-draw-rule
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[1px] origin-left bg-white/15"
+          />
         </div>
 
         {/* Technical Powertrain Specification Ledger */}
@@ -157,32 +244,41 @@ export function PerformanceSection({ reducedMotion }: PerformanceSectionProps) {
         </div>
       </div>
 
-      {/* Beat 2: Full-Bleed Braking & Wheel Engineering Showcase */}
+      {/* Beat 2: Full-Bleed Shutter-Revealed Braking & Wheel Engineering Showcase */}
       <div
         ref={wheelFrameRef}
-        className="relative flex min-h-[88svh] w-full items-end overflow-hidden border-t border-white/10 bg-[#050506]"
+        className="relative flex min-h-[92svh] w-full items-end overflow-hidden bg-[#050506]"
       >
-        <img
-          ref={wheelImageRef}
-          src={ASSETS.images.wheel}
-          alt="20-inch gloss-black Audi RS alloy wheel revealing cross-drilled brake rotor and crimson RS six-piston caliper"
-          className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-          loading="lazy"
-          decoding="async"
-        />
+        <div
+          ref={wheelShutterRef}
+          className="absolute inset-0 overflow-hidden will-change-[clip-path]"
+        >
+          <img
+            ref={wheelImageRef}
+            src={ASSETS.images.wheel}
+            alt="20-inch gloss-black Audi RS alloy wheel revealing cross-drilled brake rotor and crimson RS six-piston caliper"
+            className="h-full w-full object-cover object-center will-change-transform"
+            loading="lazy"
+            decoding="async"
+          />
 
-        {/* Scrim calibrated to preserve the crimson caliper centerpiece */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/40 to-[#050506]/55"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/85 via-transparent to-[#050506]/55"
-        />
+          {/* Seamless obsidian feathering top and bottom to eliminate hard section edges */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 left-0 h-36 bg-gradient-to-b from-[#050506] to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 bottom-0 left-0 h-44 bg-gradient-to-t from-[#050506] via-[#050506]/70 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050506]/85 via-transparent to-[#050506]/50"
+          />
+        </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1600px] px-6 pt-28 pb-16 md:px-12 md:pb-24">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+          <div ref={wheelCopyRef} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
               <div className="mb-4 flex items-center gap-3">
                 <span aria-hidden="true" className="rs-rhombus inline-block h-3 w-1.5 bg-[#BB0A30]" />

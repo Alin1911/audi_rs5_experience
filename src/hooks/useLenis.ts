@@ -17,13 +17,13 @@ export function useLenis({ disabled = false, locked = false }: UseLenisOptions) 
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.28,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.88,
+      touchMultiplier: 1.35,
       autoRaf: false,
     })
 

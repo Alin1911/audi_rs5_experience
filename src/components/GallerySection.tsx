@@ -70,17 +70,71 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
       const section = sectionRef.current
       if (!section || reducedMotion) return
 
-      gsap.from(section.querySelectorAll('[data-gallery-plate]'), {
-        opacity: 0,
-        y: 36,
-        duration: 0.8,
+      // Masked headline lines + laser-drawn divider
+      gsap.from(section.querySelectorAll('[data-gallery-line]'), {
+        yPercent: 110,
+        duration: 0.95,
         stagger: 0.1,
-        ease: 'power3.out',
+        ease: 'power4.out',
         scrollTrigger: {
-          trigger: section.querySelector('[data-gallery-grid]'),
-          start: 'top 82%',
+          trigger: section.querySelector('[data-gallery-header]'),
+          start: 'top 84%',
           once: true,
         },
+      })
+
+      gsap.fromTo(
+        section.querySelector('[data-gallery-rule]'),
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 1.05,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: section.querySelector('[data-gallery-header]'),
+            start: 'top 84%',
+            once: true,
+          },
+        },
+      )
+
+      // Curtain clip-path + inner image de-zoom on each archive plate
+      section.querySelectorAll<HTMLElement>('[data-gallery-plate]').forEach((plate, idx) => {
+        const img = plate.querySelector('img')
+
+        gsap.fromTo(
+          plate,
+          { clipPath: 'inset(14% 0% 0% 0%)', opacity: 0.2 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            duration: 0.95,
+            delay: (idx % 2) * 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: plate,
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        )
+
+        if (img) {
+          gsap.fromTo(
+            img,
+            { scale: 1.12 },
+            {
+              scale: 1.0,
+              duration: 1.15,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: plate,
+                start: 'top 88%',
+                once: true,
+              },
+            },
+          )
+        }
       })
     },
     { scope: sectionRef, dependencies: [reducedMotion] },
@@ -93,10 +147,13 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
       id="gallery"
       ref={sectionRef}
       aria-label="Editorial Photography Gallery"
-      className="relative w-full scroll-mt-20 border-t border-white/10 bg-[#050506] py-24 md:py-36"
+      className="relative w-full scroll-mt-20 bg-[#050506] py-24 md:py-36"
     >
       <div className="mx-auto max-w-[1600px] px-6 md:px-12">
-        <div className="mb-14 flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-end">
+        <div
+          data-gallery-header
+          className="relative mb-14 flex flex-col justify-between gap-6 pb-10 md:flex-row md:items-end"
+        >
           <div>
             <div className="mb-4 flex items-center gap-3">
               <span aria-hidden="true" className="rs-rhombus inline-block h-3 w-1.5 bg-[#BB0A30]" />
@@ -105,9 +162,16 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
               </span>
             </div>
             <h2 className="font-display text-[clamp(3rem,7.5vw,7rem)] font-extrabold leading-[0.88] tracking-[-0.015em] text-[#F2F1EE] uppercase">
-              STUDIES IN
-              <br />
-              DAYTONA GREY.
+              <span className="block overflow-hidden">
+                <span data-gallery-line className="block will-change-transform">
+                  STUDIES IN
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span data-gallery-line className="block will-change-transform">
+                  DAYTONA GREY.
+                </span>
+              </span>
             </h2>
           </div>
 
@@ -115,6 +179,12 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
             Select any plate to inspect in fullscreen. Use left and right arrow keys to navigate
             the archive.
           </p>
+
+          <div
+            data-gallery-rule
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 h-[1px] origin-left bg-white/15"
+          />
         </div>
 
         {/* Asymmetric brutalist editorial grid */}
@@ -129,7 +199,7 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
               data-gallery-plate
               onClick={(e) => openLightbox(index, e.currentTarget)}
               aria-label={`Inspect plate ${plate.index}: ${plate.title}`}
-              className={`group relative overflow-hidden border border-white/10 bg-[#0D0F11] text-left focus-visible:outline-none ${plate.aspectClass}`}
+              className={`group relative overflow-hidden border border-white/10 bg-[#0D0F11] text-left will-change-[clip-path] focus-visible:outline-none ${plate.aspectClass}`}
             >
               <img
                 src={plate.src}
@@ -177,7 +247,6 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
             if (e.target === e.currentTarget) closeLightbox()
           }}
         >
-          {/* Top controls */}
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div className="flex items-center gap-4">
               <span className="tabular-nums-tight text-xs font-medium tracking-[0.26em] text-[#BB0A30]">
@@ -199,7 +268,6 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
             </button>
           </div>
 
-          {/* Center image + prev/next controls */}
           <div className="relative my-4 flex flex-1 items-center justify-center overflow-hidden">
             <button
               type="button"
@@ -226,7 +294,6 @@ export function GallerySection({ reducedMotion, onLightboxToggle }: GallerySecti
             </button>
           </div>
 
-          {/* Caption footer */}
           <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
             <p className="text-sm text-[#F2F1EE]/90">{activePlate.caption}</p>
             <p className="text-xs tracking-[0.16em] text-[#9399A1] uppercase">

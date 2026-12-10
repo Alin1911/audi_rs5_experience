@@ -6,23 +6,12 @@ interface LogoMaskTransitionProps {
   reducedMotion: boolean
 }
 
-/**
- * Rockstar / GTA VI-inspired scroll-driven typographic mask transition.
- * Keeps the SVG path strictly within the 1200x675 viewBox so Chromium never
- * hits GPU surface tile limits, while surrounding CSS obsidian panels cover
- * any ultrawide or portrait viewport seamlessly.
- */
 const RS5_CUTOUT_PATH = [
-  // Outer matte strictly bounded to viewBox (+2px anti-seam bleed)
   'M -2 -2 H 1202 V 677 H -2 Z',
-  // Slanted Audi Sport RS Rhombus
   'M 195 195 L 273 195 L 219 480 L 141 480 Z',
-  // Geometric R (outer contour + inner counter hole)
   'M 303 195 H 459 C 503 195 527 220 527 268 V 310 C 527 346 509 370 477 379 L 533 480 H 451 L 402 384 H 377 V 480 H 303 Z',
   'M 377 257 V 322 H 437 C 448 322 455 314 455 301 V 278 C 455 265 448 257 437 257 Z',
-  // Geometric S (center bar covers x:547..757, y:296..376 around transform-origin 54% 50%)
   'M 547 244 C 547 212 569 195 609 195 H 737 V 261 H 621 V 296 H 699 C 737 296 757 316 757 354 V 431 C 757 463 735 480 695 480 H 547 V 414 H 681 V 376 H 599 C 565 376 547 357 547 322 Z',
-  // Geometric 5
   'M 823 195 H 1049 V 262 H 897 V 304 H 997 C 1037 304 1059 325 1059 364 V 429 C 1059 463 1035 480 993 480 H 819 V 414 H 983 V 368 H 823 Z',
 ].join(' ')
 
@@ -33,7 +22,7 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
   const maskStageRef = useRef<HTMLDivElement | null>(null)
   const rhombusAccentRef = useRef<SVGPolygonElement | null>(null)
   const captionRef = useRef<HTMLDivElement | null>(null)
-  const nextScrimRef = useRef<HTMLDivElement | null>(null)
+  const exitCurtainRef = useRef<HTMLDivElement | null>(null)
 
   useGSAP(
     () => {
@@ -63,32 +52,32 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
             transformOrigin: '54% 50%',
           })
           gsap.set(maskLayerRef.current, { opacity: 0 })
-          gsap.set(captionRef.current, { opacity: 0, y: 16 })
-          gsap.set(nextScrimRef.current, { opacity: 0 })
+          gsap.set(captionRef.current, { opacity: 0, y: 18 })
+          gsap.set(exitCurtainRef.current, { opacity: 0 })
 
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: isDesktop ? '+=240%' : '+=170%',
+              end: isDesktop ? '+=250%' : '+=175%',
               pin: true,
-              scrub: 0.65,
+              scrub: 0.85,
               anticipatePin: 1,
             },
           })
 
-          // Slow automotive parallax gliding behind the RS 5 letterforms
+          // Match Hero's ending scale (1.03) and glide seamlessly inward
           tl.fromTo(
             bgImageRef.current,
             { scale: 1.03, xPercent: 0 },
-            { scale: 1.15, xPercent: -2.5, ease: 'none', duration: 1 },
+            { scale: 1.16, xPercent: -2.2, ease: 'none', duration: 1 },
             0,
           )
 
-          // Phase 1 (0.00 -> 0.40): Fullscreen image contracts into the monumental RS 5 mask
+          // Phase 1 (0.00 -> 0.40): Fullscreen image contracts smoothly into the monumental RS 5 cutout
           tl.to(
             maskLayerRef.current,
-            { opacity: 1, duration: 0.08, ease: 'power1.out' },
+            { opacity: 1, duration: 0.09, ease: 'power1.out' },
             0,
           )
           tl.to(
@@ -130,18 +119,18 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
               duration: 0.1,
               ease: 'power2.in',
             },
-            0.58,
+            0.57,
           )
 
-          // Phase 3 (0.60 -> 0.96): Fly straight through the S aperture into Exterior
+          // Phase 3 (0.58 -> 0.94): Fly straight through the S aperture, then dip into obsidian dissolve for Exterior
           tl.to(
             maskStageRef.current,
             {
               scale: openScale,
-              duration: 0.36,
+              duration: 0.34,
               ease: 'power3.in',
             },
-            0.6,
+            0.58,
           )
           tl.to(
             maskLayerRef.current,
@@ -150,16 +139,16 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
               duration: 0.08,
               ease: 'power1.in',
             },
-            0.9,
+            0.86,
           )
           tl.to(
-            nextScrimRef.current,
+            exitCurtainRef.current,
             {
-              opacity: 0.25,
-              duration: 0.14,
-              ease: 'none',
+              opacity: 0.92,
+              duration: 0.16,
+              ease: 'power2.inOut',
             },
-            0.86,
+            0.84,
           )
         },
       )
@@ -176,18 +165,24 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
       aria-label="RS 5 Typographic Mask Reveal"
       className="relative h-svh w-full overflow-hidden bg-[#050506]"
     >
-      {/* Fullscreen illuminated automotive imagery shining inside the RS 5 letterforms */}
+      {/* Fullscreen illuminated automotive imagery matching Hero's exact framing */}
       <img
         ref={bgImageRef}
         src={ASSETS.images.hero}
         alt="2024 Audi RS 5 Sportback illuminated inside concrete gallery"
-        className="absolute inset-0 h-full w-full object-cover object-[58%_54%] will-change-transform"
+        className="absolute inset-0 h-full w-full object-cover object-[64%_center] will-change-transform md:object-[58%_54%]"
         decoding="async"
       />
 
-      {/* Subtle transition scrim toward Exterior */}
+      {/* Feathered top edge for seamless entry from Hero */}
       <div
-        ref={nextScrimRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 left-0 h-20 bg-gradient-to-b from-[#050506]/45 to-transparent"
+      />
+
+      {/* Deep obsidian cinema dissolve handoff into Exterior */}
+      <div
+        ref={exitCurtainRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[#050506] opacity-0"
       />
@@ -198,14 +193,9 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div
-          ref={maskStageRef}
-          className="flex h-full w-full flex-col"
-        >
-          {/* Top obsidian frame */}
+        <div ref={maskStageRef} className="flex h-full w-full flex-col">
           <div className="min-h-0 flex-1 bg-[#050506]" />
 
-          {/* Middle row: left frame + exact 16:9 RS 5 SVG cutout + right frame */}
           <div className="flex w-full shrink-0 items-stretch">
             <div className="min-w-0 flex-1 bg-[#050506]" />
 
@@ -217,7 +207,6 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
               >
                 <path d={RS5_CUTOUT_PATH} fill="#050506" fillRule="evenodd" />
 
-                {/* Translucent Audi Sport crimson glaze over the rhombus cutout during hold */}
                 <polygon
                   ref={rhombusAccentRef}
                   points="195,195 273,195 219,480 141,480"
@@ -230,12 +219,11 @@ export function LogoMaskTransition({ reducedMotion }: LogoMaskTransitionProps) {
             <div className="min-w-0 flex-1 bg-[#050506]" />
           </div>
 
-          {/* Bottom obsidian frame */}
           <div className="min-h-0 flex-1 bg-[#050506]" />
         </div>
       </div>
 
-      {/* Editorial caption appearing during the RS 5 silhouette hold */}
+      {/* Editorial caption during held RS 5 silhouette */}
       <div
         ref={captionRef}
         className="pointer-events-none absolute right-6 bottom-12 left-6 z-20 mx-auto flex max-w-[1600px] flex-col items-center justify-center text-center md:bottom-16"
